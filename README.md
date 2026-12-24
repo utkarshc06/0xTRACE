@@ -10,7 +10,7 @@ This is the sanitized portfolio release of CyberRange AI, an independently devel
 
 One investigation illustrates the problem. Splunk returned nine observations for three native Sysmon processes. Counting every copy gave a risk score of 40. Counting each verified execution once gave 28, with all nine observations still available for review. [Read the case studies](docs/incident-case-studies.md).
 
-**Seven offline-tested rules · Three positive live validations · Five lab incidents · 122 passing regression tests**
+**Seven offline-tested rules · Three positive live validations · Five lab incidents · 124 passing regression tests**
 
 ![Synthetic SOC overview with incident activity and severity distribution](docs/screenshots/overview.png)
 
@@ -119,6 +119,6 @@ With Chrome installed and the bundle built, run the offline suite and browser ch
 .\.venv\Scripts\python.exe -m tests.browser_smoke
 ~~~
 
-The release passed 122 tests and three Chrome flows, including a local HTTPS simulation of hosted mode. This single-workstation lab has no independent penetration assessment. Delayed forwarding and export limits can hide events. Future work includes paired timing measurements, expanded replay testing and positive validation of four partial rules. [Troubleshooting](docs/troubleshooting.md)
+The release passed 124 tests and three Chrome flows, including a local HTTPS simulation of hosted mode. This single-workstation lab has no independent penetration assessment. Delayed forwarding and export limits can hide events. Future work includes paired timing measurements, expanded replay testing and positive validation of four partial rules. [Troubleshooting](docs/troubleshooting.md)
 
 [Portfolio and interview guide](docs/portfolio.md) · [Private release checklist](docs/release-checklist.md)

@@ -22,6 +22,16 @@ A single FastAPI process serves the Vite bundle and a synthetic snapshot. React 
 
 The launcher takes no CLI arguments. It binds 0.0.0.0 on PORT, default 10000. Let Render supply PORT and RENDER_EXTERNAL_HOSTNAME. Keep the default onrender.com domain. No custom domains, preview services, environment groups, provider keys, secrets, disks or database URLs. Never point this service at the engineering checkout. Do not use the hosted command on a personal network.
 
+## Node compatibility and retry
+
+The original build compared the first Node executable on PATH with an exact version. The first failed deploy reached that comparison before npm installation. Its log did not identify the actual Node version. Keep the Blueprint settings unchanged.
+
+The build prints sanitized system Python, Node and npm versions. It downloads the official Node 24.22.1 x64 archive into a temporary directory and verifies its pinned SHA-256 before extraction. It invokes the bundled npm CLI with that Node executable and prepends its binary directory for Vite and lifecycle scripts. The build needs outbound HTTPS to nodejs.org and the package registries. The hosted runtime still blocks application network connections.
+
+For upgrades, review the [official checksums](https://nodejs.org/dist/v24.22.1/SHASUMS256.txt), update the version and platform digests together and repeat a clean build. Linux x64 and Windows x64 are supported. A missing download, digest mismatch or invalid toolchain stops the build.
+
+For an existing service, open its Deploys page and choose Manual Deploy, then Clear build cache & deploy. Confirm the new main commit and the Build Node v24.22.1 line. Do not retry the failed commit or create another service. Leave auto-deploy off. See [manual deploys](https://render.com/docs/deploys).
+
 ## Connect after approval
 
 1. Open the [Render dashboard](https://dashboard.render.com/). In account settings under Git Deployment Credentials, add GitHub. Limit the Render GitHub App installation to the private 0xTRACE repository. [Git provider guide](https://render.com/docs/git-provider)
