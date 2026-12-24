@@ -4,6 +4,10 @@
 
 Detect. Correlate. Investigate.
 
+**[Open the public demo](https://zeroxtrace-demo.onrender.com/)** · Read-only synthetic evidence · No sign-in required
+
+Open an incident, follow its timeline and ask Copilot why it received its score. Use sample questions only. The free service may take a moment to wake up.
+
 This is the sanitized portfolio release of CyberRange AI, an independently developed private security engineering project. It starts with a separate Git history. The original lab database, configuration and credentials stay private.
 
 **A local SOC investigation workbench for a multi-VM security lab.** 0xTRACE turns Splunk observations into reviewable incidents. An analyst can trace a score back to individual events, check MITRE ATT&CK mappings and record a decision without handing an AI model control of the lab.
@@ -21,14 +25,14 @@ One investigation illustrates the problem. Splunk returned nine observations for
 | View | What to inspect |
 | --- | --- |
 | [Incident queue](docs/screenshots/queue.png) | Search, filter by status, severity or risk and select an incident |
-| [Investigation and timeline](docs/screenshots/investigation.png) | Compare facts with inferences, save notes and download a normalized report |
+| [Investigation and timeline](docs/screenshots/investigation.png) | Compare facts with inferences, download a report and review notes in the local workspace |
 | [Risk breakdown](docs/screenshots/risk.png) | Trace deterministic scoring factors |
 | [MITRE ATT&CK](docs/screenshots/attack.png) | Compare implemented techniques with observed evidence |
 | [SOC Copilot](docs/screenshots/copilot.png) | Ask about evidence, risk and approved next checks |
 | [Infrastructure](docs/screenshots/infrastructure.png) | Separate direct connectivity checks from recent source activity |
 | [Detection catalog](docs/screenshots/rules.png) | Review thresholds, sources and validation limits |
 
-## Architecture
+## Private lab architecture
 
 ~~~mermaid
 flowchart LR
@@ -56,9 +60,16 @@ flowchart TD
 
 Fired alerts can also enter the queue as metadata alone. Direct collection is opt-in and bounded to 300 candidates over 15 minutes, at least five minutes apart. Dashboard refreshes read local state.
 
-## Hosted demo candidate
+## Public demo and private lab
 
-The [Render deployment guide](docs/render.md) describes the separate read-only service. Its temporary snapshot uses synthetic data and deterministic Copilot answers. Live collection, model connections and analyst edits are disabled. Deployment and public URL verification are pending.
+| Capability | Hosted Render demo | Private live SOC lab |
+| --- | --- | --- |
+| Evidence | Synthetic snapshot regenerated at startup | Authorized Splunk telemetry and persistent incident history |
+| Investigation | Read-only timeline, risk factors and synthetic report | Analyst status, notes and local reports |
+| Copilot | Deterministic answers, no model calls | Deterministic findings with optional local Ollama prioritization |
+| Access | Public HTTPS | Operator workstation on loopback |
+
+The hosted service has no connection to the private lab. The case studies and live validation results describe the lab. The local demo in the quick start uses its own disposable data and allows practice reviews. See the [deployment checklist](docs/release-checklist.md) and [Render guide](docs/render.md).
 
 ## Quick start
 
@@ -119,6 +130,12 @@ With Chrome installed and the bundle built, run the offline suite and browser ch
 .\.venv\Scripts\python.exe -m tests.browser_smoke
 ~~~
 
-The release passed 124 tests and three Chrome flows, including a local HTTPS simulation of hosted mode. This single-workstation lab has no independent penetration assessment. Delayed forwarding and export limits can hide events. Future work includes paired timing measurements, expanded replay testing and positive validation of four partial rules. [Troubleshooting](docs/troubleshooting.md)
+The release passed 124 tests and three Chrome flows, including a local HTTPS simulation of hosted mode. This single-workstation lab has no independent penetration assessment. Delayed forwarding and export limits can hide events. See [troubleshooting](docs/troubleshooting.md).
+
+## Project roadmap
+
+- **Released** — Seven detection rules, evidence-preserving scoring, private lab investigations and a verified read-only Render demo across all seven pages.
+- **Next validation** — Seek qualifying authorized lab evidence for SOC-001, SOC-002, SOC-004 and SOC-005. Keep their status partial until verified.
+- **Reliability research** — Compare embedded event time, first arrival and repeated indexing for the same Windows records. Expand replay tests across source formats while preserving ambiguous historical records.
 
 [Portfolio and interview guide](docs/portfolio.md) · [Private release checklist](docs/release-checklist.md)

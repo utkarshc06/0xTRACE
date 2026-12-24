@@ -1,6 +1,8 @@
 # 0xTRACE · Hosted synthetic demonstration
 
-This repository contains a deployment candidate. No public URL has been verified. Creating a web service or applying a Blueprint can expose it immediately. Obtain deployment approval first. Keep both repositories private.
+**[Open the verified public demo](https://zeroxtrace-demo.onrender.com/)** · [Deployment checks](release-checklist.md)
+
+The public service serves synthetic data only. Both source repositories remain private. The original workstation collector, credentials, database and local Ollama service stay in the private lab. Use the existing Render service for approved updates. Documentation-only commits require no redeployment.
 
 ## Runtime
 
@@ -9,7 +11,7 @@ A single FastAPI process serves the Vite bundle and a synthetic snapshot. React 
 | Setting | Value |
 | --- | --- |
 | Service | Web service, Python, Free, one instance |
-| Name | 0xtrace-demo or an available service name |
+| Verified hostname | zeroxtrace-demo.onrender.com |
 | Source | Private 0xTRACE repository, main, repository root |
 | Build | python scripts/build_hosted.py |
 | Start | python -m backend.hosted |
@@ -32,13 +34,13 @@ For upgrades, review the [official checksums](https://nodejs.org/dist/v24.22.1/S
 
 For an existing service, open its Deploys page and choose Manual Deploy, then Clear build cache & deploy. Confirm the new main commit and the Build Node v24.22.1 line. Do not retry the failed commit or create another service. Leave auto-deploy off. See [manual deploys](https://render.com/docs/deploys).
 
-## Connect after approval
+## Provisioning reference for an approved rebuild
 
 1. Open the [Render dashboard](https://dashboard.render.com/). In account settings under Git Deployment Credentials, add GitHub. Limit the Render GitHub App installation to the private 0xTRACE repository. [Git provider guide](https://render.com/docs/git-provider)
 2. Choose New, then Blueprint. Connect the selected repository and main branch. Use render.yaml at the root. Review the plan before applying. It should create exactly one free web service. Alternatively choose New, Web Service and enter the table above manually. Use one path only.
 3. Select the intended region. Review the commit, free plan, environment and health check. Applying the Blueprint or creating the service initiates deployment. Disabling automatic deploys does not prevent the first deployment.
 4. Verify the build log reports the expected runtime versions and dashboard build. If a pinned runtime is unavailable, stop and retest the toolchain before changing it. Wait for a healthy service and use the HTTPS URL displayed by Render.
-5. Confirm /healthz returns only status ok, /health reports demo and hosted, and the landing page displays the synthetic banner. Check all seven pages, synthetic report, deterministic Copilot and disabled reviews. Verify a cross-origin POST is rejected. Use only synthetic questions. Confirm no private data or live integrations appear. Add the verified URL to README only after verification.
+5. Confirm /healthz returns only status ok, /health reports demo and hosted, and the landing page displays the synthetic banner. Check all seven pages, synthetic report, deterministic Copilot and disabled reviews. Verify a cross-origin POST is rejected. Use only synthetic questions. Confirm no private data or live integrations appear. If the hostname changes, verify the replacement before updating links.
 6. For rollback, suspend the service and inspect the failing revision. Deploy a reviewed known-good revision manually. Keep repository visibility unchanged.
 
 ## Isolation and constraints
