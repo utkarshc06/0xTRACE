@@ -193,8 +193,8 @@ export function Operations({ health, provider }) {
         />
         <ProviderState provider={provider} />
         <p>
-          Model availability is checked in AI settings. Source services require
-          separate verification.
+          {health.hosted ? "Simulated topology. No sensor or provider connections." :
+              "Model availability is checked in AI settings. Source services require separate verification."}
         </p>
       </section>
       {!demo && <IngestionTrend history={health.history} />}
@@ -318,7 +318,7 @@ export function Operations({ health, provider }) {
           <div>
             <ShieldCheck />
             <b>0xTRACE</b>
-            <p>Local SQLite · {demo ? "Demo 8766" : "Loopback 8765"}</p>
+            <p>{health.hosted ? "Temporary SQLite · Read-only" : "Local SQLite · " + (demo ? "Demo 8766" : "Loopback 8765")}</p>
           </div>
         </div>
       </section>
@@ -401,9 +401,32 @@ export function ProviderState({ provider: p }) {
     </div>
   );
 }
-export function Settings({ provider: p, check }) {
+export function Settings({ hosted, provider: p, check }) {
   const [busy, wait] = React.useState(false),
     [error, fail] = React.useState("");
+  if (hosted) {
+    return (
+      <section className="panel">
+        <h2>How the live workspace works</h2>
+        <ProviderState provider={p} />
+        <p className="my-3">
+          This demo answers questions with deterministic rules over synthetic
+          evidence. It has no model connection. Keep private information out of chat.
+        </p>
+        <h3 className="mt-5">Private lab architecture</h3>
+        <p className="mt-2">
+          In the separate live workspace, a search-only collector reads bounded
+          Splunk results. FastAPI correlates observations in SQLite, preserves
+          indexed copies and calculates risk from distinct identifiable events.
+        </p>
+        <p className="mt-3">
+          Optional local Ollama inference with qwen3:4b prioritizes approved
+          checks. The application controls citations, risk and MITRE ATT&amp;CK
+          mapping. Neither mode executes model-generated commands.
+        </p>
+      </section>
+    );
+  }
   async function verify() {
     wait(true);
     fail("");

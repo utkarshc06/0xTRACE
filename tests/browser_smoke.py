@@ -17,7 +17,7 @@ from backend.evidence import scan
 from .test_intelligence import rows
 
 
-def run(demo=False):
+def run(demo=False, hosted=False):
     os.environ["SOC_PROVIDER"] = "none"
     with tempfile.TemporaryDirectory() as folder, closing(socket.socket()) as sock, ExitStack() as stack:
         sock.bind(("127.0.0.1", 0))
@@ -30,7 +30,9 @@ def run(demo=False):
             row["epoch"] = int(time.time())-3600+i
         source.evidence.return_value = sample
         scan(path, source)
-        if demo:
+        if hosted:
+            app = stack.enter_context(demo_app(hosted_host="trace-test.onrender.com"))
+        elif demo:
             app = stack.enter_context(demo_app())
         server = uvicorn.Server(uvicorn.Config(app, log_level="warning", proxy_headers=False))
         thread = threading.Thread(target=server.run, kwargs={"sockets":[sock]}, daemon=True)
@@ -40,7 +42,8 @@ def run(demo=False):
                 if server.started:
                     break
                 time.sleep(.05)
-            subprocess.run(["node","frontend/smoke.mjs",str(sock.getsockname()[1]), "demo" if demo else "fixture"],
+            script = "frontend/hosted-smoke.mjs" if hosted else "frontend/smoke.mjs"
+            subprocess.run(["node", script,str(sock.getsockname()[1]), "demo" if demo else "fixture"],
                            check=True, timeout=60)
         finally:
             server.should_exit = True
@@ -50,3 +53,4 @@ def run(demo=False):
 if __name__ == "__main__":
     run()
     run(True)
+    run(hosted=True)

@@ -622,7 +622,7 @@ function Progress({ provider }) {
     </p>
   );
 }
-function Detail({ id, back, chat, saved, provider, sync }) {
+function Detail({ hosted, id, back, chat, saved, provider, sync }) {
   const [d, set] = useState(),
     [result, show] = useState(),
     [err, error] = useState(""),
@@ -692,13 +692,13 @@ function Detail({ id, back, chat, saved, provider, sync }) {
             )}
             {!busy && result && <Result data={result} />}
           </section>
-          <Review
+          {!hosted && <Review
             d={d}
             onSave={(value) => {
               set(value);
               saved();
             }}
-          />
+          />}
           <section className="panel">
             <h2>
               Risk · {d.risk.level || "Unscored"} {d.risk.score}
@@ -941,6 +941,7 @@ function App() {
       .catch(() => {});
   }
   const title = page === 1 && id ? "Incident #" + id : pages[page];
+  const hosted = health?.hosted === true;
   const demo = health?.mode === "demo" || location.port === "8766";
   const online = firedRecent(health) && !error;
   const count = (f) => items.filter(f).length;
@@ -1102,7 +1103,7 @@ function App() {
                     : "Local incident snapshot"
                   : page === 3
                     ? "Explore recorded evidence with guided questions."
-                    : "0xTRACE · Local workspace"}
+                    : hosted ? "0xTRACE · Public demo" : "0xTRACE · Local workspace"}
               </p>
             </div>
             <div className="flex gap-2">
@@ -1151,7 +1152,14 @@ function App() {
           )}
           {info && (
             <>
-              {demo && (
+              {hosted ? (
+                <div className="demo-note">
+                  PUBLIC DEMO · Synthetic security evidence · No live collection
+                  <div className="mt-1">
+                    Read-only snapshot · Deterministic Copilot · Use sample data only.
+                  </div>
+                </div>
+              ) : demo && (
                 <div className="demo-note">
                   DEMO MODE · Synthetic evidence only · No live collection or AI
                   traffic
@@ -1204,6 +1212,7 @@ function App() {
               {page === 1 &&
                 (id ? (
                   <Detail
+                    hosted={hosted}
                     key={id + "-" + manual}
                     id={id}
                     provider={provider}
@@ -1238,6 +1247,7 @@ function App() {
               {page === 5 && <Coverage data={data} open={(id) => go(1, id)} />}
               {page === 6 && (
                 <Settings
+                  hosted={hosted}
                   provider={provider}
                   check={async () => {
                     const status = await api("/ai/ollama-status", {});
@@ -1248,7 +1258,7 @@ function App() {
                 />
               )}
               <footer className="spread flex-wrap gap-2">
-                <span>Read-only collection · Local analyst reviews</span>
+                <span>{hosted ? "Synthetic snapshot · Reviews disabled" : "Read-only collection · Local analyst reviews"}</span>
                 <span>Snapshot {stamp(data.end)}</span>
               </footer>
             </>
