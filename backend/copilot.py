@@ -23,7 +23,8 @@ class Question(BaseModel):
 
 
 class Engine:
-    def __init__(self, demo=False):
+    def __init__(self, demo=False, hosted_host=None):
+        self.hosted_host = hosted_host
         self.provider, self.status = (None, "demo disabled") if demo else configured()
         self.cache = OrderedDict()
         self.calls = deque()
@@ -36,7 +37,9 @@ class Engine:
     async def guard(self, request: Request, response: Response):
         response.headers["Cache-Control"] = "no-store"
         origin = request.headers.get("origin")
-        if origin and origin != "http://" + request.headers["host"]:
+        expected = ("https://" + self.hosted_host if self.hosted_host
+                    else "http://" + request.headers["host"])
+        if (origin or self.hosted_host) and origin != expected:
             raise HTTPException(403, "Local requests only")
         now = time.monotonic()
         while self.calls and self.calls[0] <= now - 60:
@@ -96,8 +99,9 @@ class Engine:
         return result
 
 
-def overview(path, today, iid=None):
-    now = datetime.now(timezone.utc)
+def overview(path, today, iid=None, snapshot_at=None):
+    now = (datetime.fromtimestamp(snapshot_at, timezone.utc) if snapshot_at
+           else datetime.now(timezone.utc))
     start = int(now.replace(hour=0, minute=0, second=0, microsecond=0).timestamp())
     with closing(sqlite3.connect(path)) as db:
         if today:
@@ -124,7 +128,7 @@ def overview(path, today, iid=None):
                 sources=repeated[:50], truncated=len(rows)>1000 or len(repeated)>50, mode="deterministic")
 
 
-def install(app, path, detail, demo=False):
+def install(app, path, detail, demo=False, hosted_host=None, snapshot_at=None):
     from fastapi.exceptions import RequestValidationError
     from fastapi.responses import JSONResponse
 
@@ -135,7 +139,7 @@ def install(app, path, detail, demo=False):
                                 status_code=422)
         return JSONResponse({"detail": "Invalid request"}, status_code=422)
 
-    engine = Engine(demo)
+    engine = Engine(demo, hosted_host)
     router = APIRouter(dependencies=[Depends(engine.guard)])
 
     @app.get("/ai/status")
@@ -197,7 +201,7 @@ def install(app, path, detail, demo=False):
                 raise HTTPException(422, "Invalid or conflicting incident")
             iid = target
         if "today" in q:
-            return await asyncio.to_thread(overview, path, True)
+            return await asyncio.to_thread(overview, path, True, snapshot_at=snapshot_at)
         if re.search(r"failure|failed|brute force", q) and re.search(r"ip|source|repeat", q):
             if iid:
                 await snapshot(iid)

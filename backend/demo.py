@@ -34,9 +34,9 @@ class Synthetic:
 
 
 @contextmanager
-def demo_app():
+def demo_app(*, hosted_host=None):
     with TemporaryDirectory(prefix="0xtrace-demo-") as folder:
         path = Path(folder)/"synthetic.db"
         Store(path)
         stats = scan(path, Synthetic(), cache={})
-        yield create_app(None, path, demo_stats=stats)
+        yield create_app(None, path, demo_stats=stats, hosted_host=hosted_host)

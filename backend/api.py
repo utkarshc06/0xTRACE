@@ -4,6 +4,7 @@ from contextlib import asynccontextmanager, closing
 
 from pathlib import Path
 import sqlite3
+import time
 
 from fastapi import FastAPI, HTTPException, Query
 from .local_requests import LocalRequests
@@ -54,13 +55,19 @@ class Store:
             return [dict(row) for row in rows]
 
 
-def create_app(source, path=DB, interval=60, *, direct=False, window=300, demo_stats=None):
+def create_app(source, path=DB, interval=60, *, direct=False, window=300, demo_stats=None,
+               hosted_host=None):
+    if hosted_host is not None and (not hosted_host or source is not None or direct
+                                    or demo_stats is None or path == DB):
+        raise ValueError("Hosted service requires an isolated synthetic store")
     store = Store(path)
     state = dict(status="starting", last_success=None, retrieved=None, inserted=None)
 
 
     demo = demo_stats is not None
     state["mode"] = "demo" if demo else "live"
+    if hosted_host:
+        state["hosted"] = True
     if demo:
         state.update(status="demo", direct=demo_stats,
                      telemetry=telemetry(demo_stats["candidates_by_index"], "synthetic"))
@@ -165,10 +172,13 @@ def create_app(source, path=DB, interval=60, *, direct=False, window=300, demo_s
             "X-Content-Type-Options": "nosniff",
         })
 
-    install_reviews(app, path)
+    if not hosted_host:
+        install_reviews(app, path)
     from .copilot import install
-    install(app, path, detail, demo=demo)
+    # Keep a long-running demonstration aligned with the seed time.
+    snapshot_at = int(time.time()) if hosted_host else None
+    install(app, path, detail, demo=demo, hosted_host=hosted_host, snapshot_at=snapshot_at)
     from .dashboard import install_dashboard
-    install_dashboard(app, path, demo=demo)
-    app.add_middleware(LocalRequests)
+    install_dashboard(app, path, demo=demo, snapshot_at=snapshot_at)
+    app.add_middleware(LocalRequests, hosted_host=hosted_host)
     return app

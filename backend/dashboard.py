@@ -14,8 +14,8 @@ from .intelligence import assess, RULES, ALERTS, TECHNIQUES
 DIST = Path(__file__).resolve().parents[1] / "frontend" / "dist"
 
 
-def snapshot(path, hours):
-    end = int(time.time())
+def snapshot(path, hours, end=None):
+    end = end if end is not None else int(time.time())
     start = end-hours*3600
     items = []
     with closing(sqlite3.connect(path)) as db:
@@ -37,10 +37,10 @@ def snapshot(path, hours):
     return dict(start=start, end=end, items=items, truncated=len(rows)>100)
 
 
-def install_dashboard(app, path, demo=False):
+def install_dashboard(app, path, demo=False, snapshot_at=None):
     @app.get("/dashboard")
     def dashboard(hours: Literal["24","168","720"]="24"):
-        return dict(**snapshot(path, int(hours)), mode="demo" if demo else "live",
+        return dict(**snapshot(path, int(hours), snapshot_at), mode="demo" if demo else "live",
                     coverage=[dict(id=t, name=n) for t,n in TECHNIQUES.values()])
 
     if (DIST/"index.html").is_file():
