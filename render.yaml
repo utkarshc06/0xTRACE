@@ -1,0 +1,17 @@
+services:
+  - type: web
+    name: 0xtrace-demo
+    runtime: python
+    plan: free
+    branch: main
+    autoDeployTrigger: "off"
+    buildCommand: python scripts/build_hosted.py
+    startCommand: python -m backend.hosted
+    healthCheckPath: /healthz
+    envVars:
+      - key: PYTHON_VERSION
+        value: "3.15.1"
+      - key: NODE_VERSION
+        value: "24.22.1"
+      - key: TRACE_HOSTED_DEMO
+        value: "1"

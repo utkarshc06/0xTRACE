@@ -14,7 +14,7 @@ Offline tests check software behavior. Live status records historical positive m
 
 ## Other checks
 
-- The release retains all 113 development tests and adds one application identity test. The production bundle built and Chrome passed the temporary fixture and isolated demo flows.
+- The release retains all 113 development tests and adds one application identity test and eight hosted isolation tests. The hosted seven-page Chrome check uses a simulated HTTPS origin on loopback. The production bundle built and Chrome passed the temporary fixture and isolated demo flows.
 - The backup passed integrity and foreign key checks. Two initializations on a disposable copy preserved incidents, evidence, reviews, lab attribution and scans.
 - The private collector retained all four earlier incidents and added one SOC-003 incident. Local qwen3:4b passed a separate synthetic selection check. Model selections and analyst workflow were previously checked live. See the [case studies](incident-case-studies.md) and [AI guide](ai-investigation.md). The demo cannot establish model availability.
 

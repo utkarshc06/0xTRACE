@@ -1,0 +1,41 @@
+# 0xTRACE · Hosted synthetic demonstration
+
+This repository contains a deployment candidate. No public URL has been verified. Creating a web service or applying a Blueprint can expose it immediately. Obtain deployment approval first. Keep both repositories private.
+
+## Runtime
+
+A single FastAPI process serves the Vite bundle and a synthetic snapshot. React and the API share one HTTPS origin. Render terminates TLS and supplies the public hostname and internal port. The [native runtime](https://render.com/docs/native-runtimes) includes Node and npm. The [Blueprint](../render.yaml) selects Python and pins the tested toolchain.
+
+| Setting | Value |
+| --- | --- |
+| Service | Web service, Python, Free, one instance |
+| Name | 0xtrace-demo or an available service name |
+| Source | Private 0xTRACE repository, main, repository root |
+| Build | python scripts/build_hosted.py |
+| Start | python -m backend.hosted |
+| Health check | /healthz |
+| PYTHON_VERSION | 3.15.1 |
+| NODE_VERSION | 24.22.1 |
+| TRACE_HOSTED_DEMO | 1 |
+| Auto-deploy | Off |
+| Storage | Temporary SQLite only |
+
+The launcher takes no CLI arguments. It binds 0.0.0.0 on PORT, default 10000. Let Render supply PORT and RENDER_EXTERNAL_HOSTNAME. Keep the default onrender.com domain. No custom domains, preview services, environment groups, provider keys, secrets, disks or database URLs. Never point this service at the engineering checkout. Do not use the hosted command on a personal network.
+
+## Connect after approval
+
+1. Open the [Render dashboard](https://dashboard.render.com/). In account settings under Git Deployment Credentials, add GitHub. Limit the Render GitHub App installation to the private 0xTRACE repository. [Git provider guide](https://render.com/docs/git-provider)
+2. Choose New, then Blueprint. Connect the selected repository and main branch. Use render.yaml at the root. Review the plan before applying. It should create exactly one free web service. Alternatively choose New, Web Service and enter the table above manually. Use one path only.
+3. Select the intended region. Review the commit, free plan, environment and health check. Applying the Blueprint or creating the service initiates deployment. Disabling automatic deploys does not prevent the first deployment.
+4. Verify the build log reports the expected runtime versions and dashboard build. If a pinned runtime is unavailable, stop and retest the toolchain before changing it. Wait for a healthy service and use the HTTPS URL displayed by Render.
+5. Confirm /healthz returns only status ok, /health reports demo and hosted, and the landing page displays the synthetic banner. Check all seven pages, synthetic report, deterministic Copilot and disabled reviews. Verify a cross-origin POST is rejected. Use only synthetic questions. Confirm no private data or live integrations appear. Add the verified URL to README only after verification.
+6. For rollback, suspend the service and inspect the failing revision. Deploy a reviewed known-good revision manually. Keep repository visibility unchanged.
+
+## Isolation and constraints
+
+- The app generates the synthetic database in a fresh temporary directory at startup. The clock for dashboard ranges stays anchored to the snapshot. A restart regenerates the snapshot. There is no saved visitor history.
+- Only the landing page, bundle assets, status, catalog, dashboard, incident detail, timeline, report, analysis and Copilot routes are available. Read-only analysis and questions require the exact HTTPS Origin. A normal external link may open the landing document. The middleware ignores forwarded authority, scheme and client identity. See [health check Host behavior](https://render.com/docs/health-checks).
+- Provider selection and collection never start. The process rejects live settings and local runtime files, and blocks outbound Python socket connections and subprocess launches after event-loop initialization. This is application-level protection. It cannot provide network isolation against arbitrary native code or a compromised host.
+- One process shares 600 requests and 30 investigation calls per minute across visitors. The minimal readiness probe is separate. Copilot accepts at most 8192 bytes and a 500-character question. Avoid sensitive input. Render may retain infrastructure logs. Shared capacity can be exhausted by a busy visitor.
+- The [Free plan](https://render.com/docs/free) spins down after 15 idle minutes and shares 750 monthly instance hours across the workspace. Expect cold starts and ephemeral storage. Review build and transfer quotas and [pricing](https://render.com/pricing) before use. No GPU or hosted model is required.
+- Local launchers retain the original loopback checks and local review workflow. See [local setup](setup-guide.md). Run the offline suite and Chrome smoke tests there. The hosted Chrome flow simulates HTTPS over a temporary loopback listener and never contacts Render.

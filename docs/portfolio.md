@@ -4,7 +4,7 @@
 
 - Built a Python, FastAPI, SQLite and React SOC dashboard integrating Splunk telemetry across Windows Sysmon, Linux, Suricata and Nginx.
 - Implemented seven detection rules with deterministic risk scoring and MITRE ATT&CK mapping, validating three rules against genuine lab telemetry.
-- Added native Sysmon deduplication and constrained Ollama investigation assistance, with 114 passing regression tests and Chrome workflow checks.
+- Added native Sysmon deduplication and constrained Ollama investigation assistance, with 122 passing regression tests and Chrome workflow checks.
 
 ## LinkedIn announcement draft
 

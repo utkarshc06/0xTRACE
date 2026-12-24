@@ -8,7 +8,11 @@ Use GitHub private vulnerability reporting if the repository offers it. Otherwis
 
 The maintainer should acknowledge privately, assess impact, reproduce offline and add a regression test. Coordinate release notes and disclosure with the reporter. If a secret may have escaped, notify the credential owner to revoke or rotate it promptly. Removing a file from the latest commit cannot invalidate old copies. History changes require separate approval.
 
-## Safe use
+## Hosted demonstration
+
+Only the explicitly enabled [hosted entry point](docs/render.md) may accept public traffic. Deploy a clean private checkout with synthetic data only. Preserve the exact Render hostname and HTTPS origin checks. Keep the hosted service free of credentials, disks, local configuration and real incidents. Shared rate limits can affect availability. Never enter private details into the demonstration.
+
+## Safe local use
 
 - Run one instance under a dedicated local account on a trusted workstation. Keep loopback ports private. Do not expose the API through proxies, tunnels, port forwarding or a shared workstation.
 - Restrict access to SQLite, backups, downloaded reports, browser profiles, lab certificates and process memory. Use OS file permissions and encrypted local storage. Back up before migration and verify integrity. Keep artifacts outside the checkout.

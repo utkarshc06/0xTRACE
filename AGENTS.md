@@ -1,6 +1,6 @@
 # 0xTRACE
 
-- Serve only on loopback with same-origin checks. Keep TLS, certificate pinning and hostname checks enabled. Keep local settings, credentials, logs, reports and databases outside Git.
+- Keep local launchers on loopback. Only backend.hosted may bind a Render service port with exact Host and HTTPS Origin checks, synthetic read-only storage and no external integrations. Require approval before deployment. Keep TLS, certificate pinning and hostname checks enabled. Keep local settings, credentials, logs, reports and databases outside Git.
 - Use search-only access and reviewed searches in backend/queries.py. Require explicit approval for SPL changes and live exercises. Never run user or model queries or automate containment.
 - Preserve the 15-minute 300-row evidence export and opt-in direct interval of at least five minutes. Run ingestion measurements sequentially. No searches on refresh.
 - Preserve seven detection thresholds, exact XML process fields, fingerprints, native identities and additive migrations. Back up live storage before upgrades. Keep validation signature 1000001 separate from threat findings. Use operator-confirmed configured lab routes only.

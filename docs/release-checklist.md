@@ -7,7 +7,7 @@ This private portfolio repository begins with a clean source export. The origina
 - Reviewed allowlisted source, tests, manifests, configuration template and documentation. No operational database, local configuration, certificate, raw log or report is part of the release. Sample network addresses in fixtures are for documentation and local testing.
 - Reviewed eight browser captures. The capture harness checks demo mode, and the UI labels synthetic data. Do not replace these with live screenshots.
 - Verified loopback binding, same-origin controls, search-only collection, hostname and certificate pin checks and optional model selection. See [security review](security-hardening.md).
-- A fresh local clone with a new virtual environment and npm install passed 114 tests, the production build and both Chrome smoke flows. Demo startup requires no private credentials.
+- A fresh local clone with a new virtual environment and npm install passed 122 tests, the production build and three Chrome smoke flows including the hosted simulation. Demo startup requires no private credentials.
 - The dependency check covered 18 installed Python distributions using OSV. No advisory matches were returned. pip check passed and npm audit reported zero known vulnerabilities. Results describe one installation. Transitive Python dependencies can change.
 
 ## Before distribution

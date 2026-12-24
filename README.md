@@ -10,7 +10,7 @@ This is the sanitized portfolio release of CyberRange AI, an independently devel
 
 One investigation illustrates the problem. Splunk returned nine observations for three native Sysmon processes. Counting every copy gave a risk score of 40. Counting each verified execution once gave 28, with all nine observations still available for review. [Read the case studies](docs/incident-case-studies.md).
 
-**Seven offline-tested rules · Three positive live validations · Five lab incidents · 114 passing regression tests**
+**Seven offline-tested rules · Three positive live validations · Five lab incidents · 122 passing regression tests**
 
 ![Synthetic SOC overview with incident activity and severity distribution](docs/screenshots/overview.png)
 
@@ -55,6 +55,10 @@ flowchart TD
 ~~~
 
 Fired alerts can also enter the queue as metadata alone. Direct collection is opt-in and bounded to 300 candidates over 15 minutes, at least five minutes apart. Dashboard refreshes read local state.
+
+## Hosted demo candidate
+
+The [Render deployment guide](docs/render.md) describes the separate read-only service. Its temporary snapshot uses synthetic data and deterministic Copilot answers. Live collection, model connections and analyst edits are disabled. Deployment and public URL verification are pending.
 
 ## Quick start
 
@@ -104,7 +108,7 @@ Two harmless operator-run processes produced four indexed observations. The coll
 
 ## Security and privacy
 
-The dashboard stays on loopback with same-origin controls. The collector checks certificate identity and pinning. Only reviewed searches run. Local code controls citations, scores and ATT&CK. The model cannot execute commands or containment actions. Keep local settings, credentials, databases, reports and backups private. See [security policy](SECURITY.md) and [hardening notes](docs/security-hardening.md).
+The local dashboard stays on loopback with same-origin controls. The collector checks certificate identity and pinning. Only reviewed searches run. Local code controls citations, scores and ATT&CK. The model cannot execute commands or containment actions. Keep local settings, credentials, databases, reports and backups private. See [security policy](SECURITY.md) and [hardening notes](docs/security-hardening.md).
 
 ## Verification and next steps
 
@@ -115,6 +119,6 @@ With Chrome installed and the bundle built, run the offline suite and browser ch
 .\.venv\Scripts\python.exe -m tests.browser_smoke
 ~~~
 
-The release passed 114 tests and both Chrome flows. This single-workstation lab has no independent penetration assessment. Delayed forwarding and export limits can hide events. Future work includes paired timing measurements, expanded replay testing and positive validation of four partial rules. [Troubleshooting](docs/troubleshooting.md)
+The release passed 122 tests and three Chrome flows, including a local HTTPS simulation of hosted mode. This single-workstation lab has no independent penetration assessment. Delayed forwarding and export limits can hide events. Future work includes paired timing measurements, expanded replay testing and positive validation of four partial rules. [Troubleshooting](docs/troubleshooting.md)
 
 [Portfolio and interview guide](docs/portfolio.md) · [Private release checklist](docs/release-checklist.md)
