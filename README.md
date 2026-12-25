@@ -138,4 +138,4 @@ The release passed 124 tests and three Chrome flows, including a local HTTPS sim
 - **Next validation** — Seek qualifying authorized lab evidence for SOC-001, SOC-002, SOC-004 and SOC-005. Keep their status partial until verified.
 - **Reliability research** — Compare embedded event time, first arrival and repeated indexing for the same Windows records. Expand replay tests across source formats while preserving ambiguous historical records.
 
-[Portfolio and interview guide](docs/portfolio.md) · [Private release checklist](docs/release-checklist.md)
+[Private release checklist](docs/release-checklist.md)
